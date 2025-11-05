@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle Financeiro</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset e configurações gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --warning: #f8961e;
+            --info: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --border-radius: 10px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+            color: var(--dark);
+        }
+
+        .container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            margin: 0 auto;
+            transition: var(--transition);
+        }
+
+        .dashboard {
+            max-width: 100%;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .profile-pic {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+            cursor: pointer;
+        }
+
+        .user-details h2 {
+            margin: 0;
+            color: var(--dark);
+            font-size: 1.2rem;
+        }
+
+        .user-details p {
+            color: var(--gray);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        /* Formulários */
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        h3 {
+            color: var(--dark);
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+        }
+
+        input, select, button, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: var(--transition);
+            padding: 14px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .switch-form {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .switch-form a {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Cards de resumo */
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .card.entrada {
+            border-left: 4px solid var(--success);
+        }
+
+        .card.saida {
+            border-left: 4px solid var(--danger);
+        }
+
+        .card.saldo {
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Tabela de transações */
+        .transactions {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th, td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: var(--dark);
+        }
+
+        .entrada-row {
+            color: var(--success);
+        }
+
+        .saida-row {
+            color: var(--danger);
+        }
+
+        .logout {
+            background: var(--danger);
+            margin-top: 15px;
+        }
+
+        /* Input de arquivo */
+        .file-input-container {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-label {
+            display: block;
+            padding: 12px;
+            background: #f8f9fa;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .file-label:hover {
+            border-color: var(--primary);
+        }
+
+        .file-name {
+            margin-top: 5px;
+            font-size: 13px;
+            color: var(--gray);
+        }
+
+        .comprovante-preview {
+            max-width: 150px;
+            max-height: 120px;
+            margin-top: 8px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+            overflow: auto;
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 10% auto;
+            padding: 20px;
+            width: 95%;
+            max-width: 500px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: var(--dark);
+            z-index: 1001;
+        }
+
+        .modal-image {
+            width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+        }
+
+        .transaction-details {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 5px;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-small {
+            padding: 8px 12px;
+            font-size: 13px;
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .btn-view {
+            background: var(--info);
+        }
+
+        .btn-download {
+            background: var(--success);
+        }
+
+        .btn-remove {
+            background: var(--danger);
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        /* Formas de pagamento */
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin: 8px 0;
+        }
+
+        .payment-method {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary);
+            background: #e3f2fd;
+        }
+
+        .payment-icon {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+            overflow-x: auto;
+            white-space: nowrap;
+            padding-bottom: 5px;
+        }
+
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            flex-shrink: 0;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            border-bottom-color: var(--primary);
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Filtros */
+        .filters {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 15px;
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: space-between;
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            z-index: 1000;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        /* Responsividade para desktop */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 800px;
+                padding: 30px;
+            }
+            
+            .dashboard {
+                max-width: 1200px;
+            }
+            
+            .filter-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .payment-methods {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .tabs {
+                justify-content: center;
+            }
+            
+            .tab {
+                padding: 12px 25px;
+            }
+        }
+
+        /* Melhorias para mobile */
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .summary {
+                grid-template-columns: 1fr;
+            }
+            
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-actions {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .user-info {
+                justify-content: center;
+            }
+        }
+
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Estados de loading */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+            position: relative;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de Login -->
+    <div class="container fade-in" id="loginContainer">
+        <div class="form-container">
+            <h2><i class="fas fa-wallet"></i> Controle Financeiro</h2>
+            <input type="text" id="loginUsername" placeholder="Usuário" required>
+            <input type="password" id="loginPassword" placeholder="Senha" required>
+            <button onclick="login()"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+            <div class="switch-form">
+                <a onclick="showRegister()">Não tem conta? Registre-se</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Registro -->
+    <div class="container hidden fade-in" id="registerContainer">
+        <div class="form-container">
+            <h2><i class="fas fa-user-plus"></i> Criar Conta</h2>
+            <div class="file-input-container">
+                <input type="file" id="registerProfilePic" class="file-input" accept="image/*">
+                <label for="registerProfilePic" class="file-label">
+                    <i class="fas fa-camera"></i> Adicionar Foto de Perfil
+                    <div class="file-name" id="registerFileName">Opcional</div>
+                </label>
+            </div>
+            <img id="registerProfilePreview" class="comprovante-preview" alt="Preview da foto">
+            <input type="text" id="registerUsername" placeholder="Usuário" required>
+            <input type="password" id="registerPassword" placeholder="Senha" required>
+            <input type="password" id="confirmPassword" placeholder="Confirmar Senha" required>
+            <button onclick="register()"><i class="fas fa-user-plus"></i> Registrar</button>
+            <div class="switch-form">
+                <a onclick="showLogin()">Já tem conta? Faça login</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="container dashboard hidden fade-in" id="dashboard">
+        <div class="header">
+            <div class="user-info">
+                <img id="currentUserProfile" class="profile-pic" onclick="alterarFotoPerfil()" 
+                     src="https://ui-avatars.com/api/?name=Usuario&background=667eea&color=fff" alt="Foto do usuário">
+                <div class="user-details">
+                    <h2 id="welcomeMessage">Bem-vindo!</h2>
+                    <p id="userEmail"></p>
+                </div>
+            </div>
+            <button class="logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sair</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="openTab('overview')"><i class="fas fa-chart-pie"></i> Visão Geral</div>
+            <div class="tab" onclick="openTab('transactions')"><i class="fas fa-exchange-alt"></i> Transações</div>
+            <div class="tab" onclick="openTab('reports')"><i class="fas fa-chart-bar"></i> Relatórios</div>
+        </div>
+
+        <!-- Tab: Visão Geral -->
+        <div id="overview" class="tab-content active">
+            <div class="summary">
+                <div class="card entrada">
+                    <h3><i class="fas fa-arrow-down"></i> Entradas</h3>
+                    <p id="totalEntradas">R$ 0,00</p>
+                </div>
+                <div class="card saida">
+                    <h3><i class="fas fa-arrow-up"></i> Saídas</h3>
+                    <p id="totalSaidas">R$ 0,00</p>
+                </div>
+                <div class="card saldo">
+                    <h3><i class="fas fa-balance-scale"></i> Saldo</h3>
+                    <p id="saldoTotal">R$ 0,00</p>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3><i class="fas fa-plus-circle"></i> Nova Transação</h3>
+                <div class="form-container">
+                    <input type="text" id="descricao" placeholder="Descrição breve" required>
+                    <textarea id="descricaoDetalhada" placeholder="Descrição detalhada..."></textarea>
+                    <input type="number" id="valor" placeholder="Valor" step="0.01" required>
+                    <select id="tipo">
+                        <option value="entrada">Entrada</option>
+                        <option value="saida">Saída</option>
+                    </select>
+                    
+                    <label>Forma de Pagamento:</label>
+                    <div class="payment-methods" id="paymentMethods">
+                        <div class="payment-method selected" onclick="selectPaymentMethod('dinheiro')">
+                            <div class="payment-icon">💵</div>
+                            <div>Dinheiro</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('cartao_credito')">
+                            <div class="payment-icon">💳</div>
+                            <div>Cartão Crédito</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('cartao_debito')">
+                            <div class="payment-icon">💳</div>
+                            <div>Cartão Débito</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod('pix')">
+                            <div class="payment-icon">📱</div>
+                            <div>PIX</div>
+                        </div>
+                    </div>
+                    
+                    <div class="file-input-container">
+                        <input type="file" id="comprovante" class="file-input" accept="image/*,.pdf,.doc,.docx">
+                        <label for="comprovante" class="file-label">
+                            <i class="fas fa-paperclip"></i> Anexar Comprovante
+                            <div class="file-name" id="fileName">Nenhum arquivo selecionado</div>
+                        </label>
+                    </div>
+                    <img id="comprovantePreview" class="comprovante-preview" alt="Preview do comprovante">
+                    
+                    <button onclick="adicionarTransacao()"><i class="fas fa-plus"></i> Adicionar Transação</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Transações -->
+        <div id="transactions" class="tab-content">
+            <div class="filters">
+                <h3><i class="fas fa-filter"></i> Filtros</h3>
+                <div class="filter-row">
+                    <input type="text" id="filterDescricao" placeholder="Buscar por descrição...">
+                    <select id="filterTipo">
+                        <option value="">Todos os tipos</option>
+                        <option value="entrada">Entrada</option>
+                        <option value="saida">Saída</option>
+                    </select>
+                    <select id="filterPagamento">
+                        <option value="">Todos os pagamentos</option>
+                        <option value="dinheiro">Dinheiro</option>
+                        <option value="cartao_credito">Cartão Crédito</option>
+                        <option value="cartao_debito">Cartão Débito</option>
+                        <option value="pix">PIX</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button onclick="aplicarFiltros()"><i class="fas fa-search"></i> Aplicar Filtros</button>
+                    <button onclick="limparFiltros()" style="background: #6c757d;"><i class="fas fa-eraser"></i> Limpar</button>
+                </div>
+            </div>
+
+            <div class="transactions">
+                <h3><i class="fas fa-history"></i> Transações</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Tipo</th>
+                            <th>Data</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactionsTable">
+                        <!-- Transações serão adicionadas aqui -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab: Relatórios -->
+        <div id="reports" class="tab-content">
+            <div class="filters">
+                <h3><i class="fas fa-chart-line"></i> Relatórios</h3>
+                <div class="filter-row">
+                    <input type="date" id="reportDataInicio">
+                    <input type="date" id="reportDataFim">
+                    <select id="reportTipo">
+                        <option value="todos">Todos os tipos</option>
+                        <option value="entrada">Apenas entradas</option>
+                        <option value="saida">Apenas saídas</option>
+                    </select>
+                </div>
+                <div class="filter-actions">
+                    <button onclick="gerarRelatorio()"><i class="fas fa-chart-pie"></i> Gerar Relatório</button>
+                    <button onclick="exportarRelatorio()" style="background: #28a745;"><i class="fas fa-file-export"></i> Exportar</button>
+                </div>
+            </div>
+
+            <div class="transactions">
+                <h4>Resumo do Período</h4>
+                <div id="reportSummary" class="transaction-details">
+                    Selecione um período e clique em "Gerar Relatório"
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Descrição</th>
+                            <th>Valor</th>
+                            <th>Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportTable">
+                        <!-- Relatório será gerado aqui -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para visualizar comprovante -->
+    <div id="comprovanteModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="fecharModal()">&times;</span>
+            <h3><i class="fas fa-receipt"></i> Comprovante</h3>
+            <div id="modalContent">
+                <!-- Conteúdo do modal será inserido aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simulação de banco de dados
+        let users = JSON.parse(localStorage.getItem('users')) || {};
+        let currentUser = null;
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || {};
+        let selectedPaymentMethod = 'dinheiro';
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar eventos
+            document.getElementById('comprovante').addEventListener('change', handleComprovanteChange);
+            document.getElementById('registerProfilePic').addEventListener('change', handleRegisterProfileChange);
+            
+            // Verificar se já existe um usuário logado
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser && users[savedUser]) {
+                currentUser = savedUser;
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        });
+
+        function handleComprovanteChange(e) {
+            const file = e.target.files[0];
+            const fileName = document.getElementById('fileName');
+            const preview = document.getElementById('comprovantePreview');
+
+            if (file) {
+                fileName.textContent = file.name;
+                
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.style.display = 'none';
+                }
+            } else {
+                fileName.textContent = 'Nenhum arquivo selecionado';
+                preview.style.display = 'none';
+            }
+        }
+
+        function handleRegisterProfileChange(e) {
+            const file = e.target.files[0];
+            const fileName = document.getElementById('registerFileName');
+            const preview = document.getElementById('registerProfilePreview');
+
+            if (file) {
+                fileName.textContent = file.name;
+                
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.src = e.target.result;
+                        preview.style.display = 'block';
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.style.display = 'none';
+                showToast('Por favor, selecione uma imagem válida');
+                e.target.value = '';
+                    fileName.textContent = 'Opcional';
+                }
+            } else {
+                fileName.textContent = 'Opcional';
+                preview.style.display = 'none';
+            }
+        }
+
+        // Funções de autenticação
+        function showRegister() {
+            document.getElementById('loginContainer').classList.add('hidden');
+            document.getElementById('registerContainer').classList.remove('hidden');
+        }
+
+        function showLogin() {
+            document.getElementById('registerContainer').classList.add('hidden');
+            document.getElementById('loginContainer').classList.remove('hidden');
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+        }
+
+        function showDashboard() {
+            document.getElementById('loginContainer').classList.add('hidden');
+            document.getElementById('registerContainer').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+            
+            document.getElementById('welcomeMessage').textContent = `Olá, ${currentUser}!`;
+            document.getElementById('userEmail').textContent = users[currentUser]?.email || `${currentUser}@email.com`;
+            
+            if (users[currentUser]?.profilePic) {
+                document.getElementById('currentUserProfile').src = users[currentUser].profilePic;
+            }
+            
+            carregarDashboard();
+        }
+
+        function register() {
+            const username = document.getElementById('registerUsername').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const profilePicInput = document.getElementById('registerProfilePic');
+            const profilePicFile = profilePicInput.files[0];
+
+            if (!username || !password) {
+                showToast('Preencha todos os campos!');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showToast('As senhas não coincidem!');
+                return;
+            }
+
+            if (users[username]) {
+                showToast('Usuário já existe!');
+                return;
+            }
+
+            let profilePic = null;
+            if (profilePicFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    profilePic = e.target.result;
+                    finalizarRegistro(username, password, profilePic);
+                };
+                reader.readAsDataURL(profilePicFile);
+            } else {
+                finalizarRegistro(username, password, null);
+            }
+        }
+
+        function finalizarRegistro(username, password, profilePic) {
+            users[username] = { 
+                password: password,
+                profilePic: profilePic,
+                email: username + '@email.com'
+            };
+
+            transactions[username] = [];
+            
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            
+            showToast('Conta criada com sucesso!');
+            showLogin();
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!users[username] || users[username].password !== password) {
+                showToast('Usuário ou senha inválidos!');
+                return;
+            }
+
+            currentUser = username;
+            localStorage.setItem('currentUser', currentUser);
+            showDashboard();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            showLogin();
+            showToast('Logout realizado com sucesso!');
+        }
+
+        // Funções do dashboard
+        function carregarDashboard() {
+            atualizarResumo();
+            carregarTransacoes();
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        function adicionarTransacao() {
+            const descricao = document.getElementById('descricao').value;
+            const descricaoDetalhada = document.getElementById('descricaoDetalhada').value;
+            const valor = parseFloat(document.getElementById('valor').value);
+            const tipo = document.getElementById('tipo').value;
+            const comprovanteInput = document.getElementById('comprovante');
+            const file = comprovanteInput.files[0];
+
+            if (!descricao || !valor) {
+                showToast('Preencha todos os campos obrigatórios!');
+                return;
+            }
+
+            let comprovante = null;
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    comprovante = {
+                        nome: file.name,
+                        tipo: file.type,
+                        dados: e.target.result,
+                        tamanho: file.size
+                    };
+                    
+                    finalizarAdicaoTransacao(descricao, descricaoDetalhada, valor, tipo, comprovante);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                finalizarAdicaoTransacao(descricao, descricaoDetalhada, valor, tipo, null);
+            }
+        }
+
+        function finalizarAdicaoTransacao(descricao, descricaoDetalhada, valor, tipo, comprovante) {
+            const transacao = {
+                id: Date.now(),
+                descricao: descricao,
+                descricaoDetalhada: descricaoDetalhada,
+                valor: valor,
+                tipo: tipo,
+                formaPagamento: selectedPaymentMethod,
+                data: new Date().toLocaleDateString('pt-BR'),
+                comprovante: comprovante
+            };
+
+            if (!transactions[currentUser]) {
+                transactions[currentUser] = [];
+            }
+
+            transactions[currentUser].push(transacao);
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+
+            // Limpar campos
+            document.getElementById('descricao').value = '';
+            document.getElementById('descricaoDetalhada').value = '';
+            document.getElementById('valor').value = '';
+            document.getElementById('comprovante').value = '';
+            document.getElementById('fileName').textContent = 'Nenhum arquivo selecionado';
+            document.getElementById('comprovantePreview').style.display = 'none';
+
+            carregarDashboard();
+            showToast('Transação adicionada com sucesso!');
+        }
+
+        function carregarTransacoes(filtros = {}) {
+            const tbody = document.getElementById('transactionsTable');
+            tbody.innerHTML = '';
+
+            if (!transactions[currentUser] || transactions[currentUser].length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Nenhuma transação encontrada</td></tr>';
+                return;
+            }
+
+            let transacoesFiltradas = transactions[currentUser].filter(transacao => {
+                if (filtros.descricao && !transacao.descricao.toLowerCase().includes(filtros.descricao.toLowerCase())) {
+                    return false;
+                }
+                if (filtros.tipo && transacao.tipo !== filtros.tipo) {
+                    return false;
+                }
+                if (filtros.pagamento && transacao.formaPagamento !== filtros.pagamento) {
+                    return false;
+                }
+                return true;
+            });
+
+            if (transacoesFiltradas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">Nenhuma transação encontrada com os filtros aplicados</td></tr>';
+                return;
+            }
+
+            // Ordenar por data (mais recente primeiro)
+            transacoesFiltradas.sort((a, b) => new Date(b.data.split('/').reverse().join('-')) - new Date(a.data.split('/').reverse().join('-')));
+
+            transacoesFiltradas.forEach(transacao => {
+                const row = document.createElement('tr');
+                row.className = `${transacao.tipo}-row`;
+                
+                const temComprovante = transacao.comprovante ? '✅' : '❌';
+                
+                row.innerHTML = `
+                    <td>
+                        <strong>${transacao.descricao}</strong>
+                        ${transacao.descricaoDetalhada ? '<br><small style="color: #666;">' + transacao.descricaoDetalhada.substring(0, 30) + '...</small>' : ''}
+                    </td>
+                    <td>R$ ${transacao.valor.toFixed(2)}</td>
+                    <td>${transacao.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                    <td>${transacao.data}</td>
+                    <td>
+                        <div class="action-buttons">
+                            ${transacao.comprovante ? 
+                                `<button class="btn-small btn-view" onclick="visualizarComprovante(${transacao.id})">Ver</button>` 
+                                : ''}
+                            <button class="btn-small btn-remove" onclick="removerTransacao(${transacao.id})">Remover</button>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        function removerTransacao(id) {
+            if (confirm('Tem certeza que deseja remover esta transação?')) {
+                transactions[currentUser] = transactions[currentUser].filter(t => t.id !== id);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+                carregarDashboard();
+                showToast('Transação removida com sucesso!');
+            }
+        }
+
+        function visualizarComprovante(transacaoId) {
+            const transacao = transactions[currentUser].find(t => t.id === transacaoId);
+            if (!transacao || !transacao.comprovante) return;
+
+            const modal = document.getElementById('comprovanteModal');
+            const modalContent = document.getElementById('modalContent');
+            
+            let content = `
+                <div class="transaction-details">
+                    <p><strong>Descrição:</strong> ${transacao.descricao}</p>
+                    <p><strong>Valor:</strong> R$ ${transacao.valor.toFixed(2)}</p>
+                    <p><strong>Data:</strong> ${transacao.data}</p>
+                    <p><strong>Forma de Pagamento:</strong> ${transacao.formaPagamento}</p>
+                    ${transacao.descricaoDetalhada ? `<p><strong>Detalhes:</strong> ${transacao.descricaoDetalhada}</p>` : ''}
+                </div>
+                <p><strong>Arquivo:</strong> ${transacao.comprovante.nome}</p>
+            `;
+
+            if (transacao.comprovante.tipo.startsWith('image/')) {
+                content += `<img src="${transacao.comprovante.dados}" class="modal-image" alt="Comprovante">`;
+            } else {
+                content += `
+                    <div style="text-align: center; padding: 20px;">
+                        <div style="font-size: 48px;">📄</div>
+                        <p>Arquivo: ${transacao.comprovante.nome}</p>
+                        <p>Tipo: ${transacao.comprovante.tipo}</p>
+                        <p>Tamanho: ${(transacao.comprovante.tamanho / 1024).toFixed(2)} KB</p>
+                    </div>
+                `;
+            }
+
+            modalContent.innerHTML = content;
+            modal.style.display = 'block';
+        }
+
+        function fecharModal() {
+            document.getElementById('comprovanteModal').style.display = 'none';
+        }
+
+        function atualizarResumo() {
+            if (!transactions[currentUser]) {
+                transactions[currentUser] = [];
+            }
+
+            const entradas = transactions[currentUser]
+                .filter(t => t.tipo === 'entrada')
+                .reduce((sum, t) => sum + t.valor, 0);
+
+            const saidas = transactions[currentUser]
+                .filter(t => t.tipo === 'saida')
+                .reduce((sum, t) => sum + t.valor, 0);
+
+            const saldo = entradas - saidas;
+
+            document.getElementById('totalEntradas').textContent = `R$ ${entradas.toFixed(2)}`;
+            document.getElementById('totalSaidas').textContent = `R$ ${saidas.toFixed(2)}`;
+            document.getElementById('saldoTotal').textContent = `R$ ${saldo.toFixed(2)}`;
+        }
+
+        // Funções de filtro
+        function aplicarFiltros() {
+            const filtros = {
+                descricao: document.getElementById('filterDescricao').value,
+                tipo: document.getElementById('filterTipo').value,
+                pagamento: document.getElementById('filterPagamento').value
+            };
+            
+            carregarTransacoes(filtros);
+        }
+
+        function limparFiltros() {
+            document.getElementById('filterDescricao').value = '';
+            document.getElementById('filterTipo').value = '';
+            document.getElementById('filterPagamento').value = '';
+            
+            carregarTransacoes();
+        }
+
+        // Funções de relatório
+        function gerarRelatorio() {
+            const dataInicio = document.getElementById('reportDataInicio').value;
+            const dataFim = document.getElementById('reportDataFim').value;
+            const tipo = document.getElementById('reportTipo').value;
+
+            if (!dataInicio || !dataFim) {
+                showToast('Selecione um período para o relatório!');
+                return;
+            }
+
+            const inicio = new Date(dataInicio);
+            const fim = new Date(dataFim);
+            
+            let transacoesFiltradas = transactions[currentUser].filter(transacao => {
+                const dataTransacao = new Date(transacao.data.split('/').reverse().join('-'));
+                
+                if (dataTransacao < inicio || dataTransacao > fim) {
+                    return false;
+                }
+                
+                if (tipo !== 'todos' && transacao.tipo !== tipo) {
+                    return false;
+                }
+                
+                return true;
+            });
+
+            // Ordenar por data
+            transacoesFiltradas.sort((a, b) => new Date(a.data.split('/').reverse().join('-')) - new Date(b.data.split('/').reverse().join('-')));
+
+            // Atualizar resumo
+            const entradas = transacoesFiltradas.filter(t => t.tipo === 'entrada').reduce((sum, t) => sum + t.valor, 0);
+            const saidas = transacoesFiltradas.filter(t => t.tipo === 'saida').reduce((sum, t) => sum + t.valor, 0);
+            const saldo = entradas - saidas;
+
+            document.getElementById('reportSummary').innerHTML = `
+                <p><strong>Período:</strong> ${new Date(dataInicio).toLocaleDateString('pt-BR')} a ${new Date(dataFim).toLocaleDateString('pt-BR')}</p>
+                <p><strong>Total de Entradas:</strong> R$ ${entradas.toFixed(2)}</p>
+                <p><strong>Total de Saídas:</strong> R$ ${saidas.toFixed(2)}</p>
+                <p><strong>Saldo do Período:</strong> R$ ${saldo.toFixed(2)}</p>
+                <p><strong>Quantidade de Transações:</strong> ${transacoesFiltradas.length}</p>
+            `;
+
+            // Preencher tabela
+            const tbody = document.getElementById('reportTable');
+            tbody.innerHTML = '';
+
+            if (transacoesFiltradas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Nenhuma transação encontrada no período selecionado</td></tr>';
+                return;
+            }
+
+            transacoesFiltradas.forEach(transacao => {
+                const row = document.createElement('tr');
+                row.className = `${transacao.tipo}-row`;
+                
+                row.innerHTML = `
+                    <td>${transacao.data}</td>
+                    <td>${transacao.descricao}</td>
+                    <td>R$ ${transacao.valor.toFixed(2)}</td>
+                    <td>${transacao.tipo === 'entrada' ? 'Entrada' : 'Saída'}</td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+
+            showToast('Relatório gerado com sucesso!');
+        }
+
+        function exportarRelatorio() {
+            showToast('Funcionalidade de exportação em desenvolvimento!');
+            // Em uma implementação real, aqui seria o código para exportar para PDF ou Excel
+        }
+
+        function alterarFotoPerfil() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file && file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        users[currentUser].profilePic = e.target.result;
+                        localStorage.setItem('users', JSON.stringify(users));
+                        document.getElementById('currentUserProfile').src = e.target.result;
+                        showToast('Foto de perfil atualizada!');
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    showToast('Por favor, selecione uma imagem válida');
+                }
+            };
+            input.click();
+        }
+
+        function openTab(tabName) {
+            // Esconder todas as tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Mostrar a tab selecionada
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function showToast(message) {
+            // Remover toast anterior se existir
+            const existingToast = document.querySelector('.toast');
+            if (existingToast) {
+                existingToast.remove();
+            }
+
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('comprovanteModal');
+            if (event.target === modal) {
+                fecharModal();
+            }
+        }
+    </script>
+</body>
+</html>
